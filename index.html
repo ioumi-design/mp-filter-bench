@@ -1,0 +1,1718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Search Filters on Digital Asset Platforms — Discovery Benchmark</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F5F3EE;
+    --ink: #1A1914;
+    --ink-soft: rgba(26,25,20,0.75);
+    --ink-muted: rgba(26,25,20,0.45);
+    --border: rgba(26,25,20,0.12);
+    --card-bg: #EFEDE7;
+    --accent: #1F3A2D;
+    --highlight: #C9943A;
+    --verdict-pos: #1D5C58;
+    --verdict-neg: #9B2335;
+    --verdict-mid: #7A6030;
+    --now: #1D5C58;
+    --next: #C9943A;
+    --future: rgba(26,25,20,0.40);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 64px 48px 80px;
+  }
+
+  /* ── MASTHEAD ── */
+  .masthead {
+    border-bottom: 1px solid var(--ink);
+    padding-bottom: 40px;
+    margin-bottom: 64px;
+  }
+  .masthead-brand {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-muted);
+    margin-bottom: 24px;
+  }
+  .masthead h1 {
+    font-family: 'Libre Baskerville', serif;
+    font-size: clamp(32px, 4vw, 52px);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    max-width: 820px;
+    margin-bottom: 20px;
+  }
+  .masthead-sub {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--ink-soft);
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .masthead-sub span::before {
+    content: '· ';
+    color: var(--highlight);
+  }
+
+  /* ── SECTION ── */
+  .section { margin-bottom: 72px; }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    border-bottom: 1px solid var(--ink);
+    padding-bottom: 12px;
+    margin-bottom: 32px;
+  }
+  .section-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-muted);
+    letter-spacing: 0.08em;
+    flex-shrink: 0;
+  }
+  .section-title {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  /* ── STATS GRID ── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-bottom: 32px;
+  }
+  .stat-cell {
+    background: var(--bg);
+    padding: 24px 20px;
+  }
+  .stat-number {
+    font-family: 'Libre Baskerville', serif;
+    font-size: clamp(26px, 3vw, 38px);
+    font-weight: 700;
+    color: var(--highlight);
+    line-height: 1.1;
+    margin-bottom: 6px;
+  }
+  .stat-label {
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    margin-bottom: 8px;
+    line-height: 1.45;
+  }
+  .stat-source {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--highlight);
+    text-decoration: none;
+  }
+  .stat-source:hover { text-decoration: underline; }
+
+  /* ── PULLQUOTE ── */
+  .pullquote {
+    border-left: 3px solid var(--highlight);
+    padding: 16px 24px;
+    margin: 32px 0;
+    background: var(--card-bg);
+  }
+  .pullquote p {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 16px;
+    font-style: italic;
+    color: var(--ink-soft);
+    line-height: 1.6;
+  }
+  .pullquote cite {
+    display: block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--ink-muted);
+    margin-top: 10px;
+    font-style: normal;
+  }
+
+  /* ── ASSET TYPE TABLE ── */
+  .asset-table-wrap {
+    overflow-x: auto;
+    margin-bottom: 8px;
+  }
+  .asset-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .asset-table th {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+    background: var(--card-bg);
+    padding: 10px 14px;
+    text-align: left;
+    border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .asset-table td {
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    vertical-align: top;
+    line-height: 1.45;
+    background: var(--bg);
+  }
+  .asset-table tr:hover td { background: var(--card-bg); }
+  .platform-name {
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 500;
+    font-size: 12px;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .check { color: var(--verdict-pos); font-size: 13px; }
+  .dash { color: var(--ink-muted); font-size: 13px; }
+  .partial { color: var(--highlight); font-size: 13px; }
+
+  /* ── FILTER CATEGORY CHIPS ── */
+  .filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .chip {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+  .chip-core { background: var(--accent); color: var(--bg); }
+  .chip-people { background: var(--verdict-mid); color: var(--bg); }
+  .chip-content { background: #3A5A7A; color: var(--bg); }
+  .chip-style { background: #6D3A6D; color: var(--bg); }
+  .chip-editorial { background: #7A4530; color: var(--bg); }
+  .chip-none { background: var(--border); color: var(--ink-muted); font-style: italic; }
+
+  /* ── CHIP LEGEND ── */
+  .chip-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding: 14px 16px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+  }
+  .chip-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--ink-soft);
+  }
+  .legend-dot {
+    width: 10px; height: 10px;
+    border-radius: 1px;
+    flex-shrink: 0;
+  }
+
+  /* ── COMPETITOR CARDS ── */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+  .card {
+    background: var(--bg);
+    padding: 24px;
+  }
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .card-name {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .card-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 3px 8px;
+    background: var(--accent);
+    color: var(--bg);
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .card-desc {
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-bottom: 16px;
+    line-height: 1.6;
+  }
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .verdict {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 3px 10px;
+    border: 1px solid;
+  }
+  .verdict-strong { color: var(--verdict-pos); border-color: var(--verdict-pos); }
+  .verdict-mixed { color: var(--verdict-mid); border-color: var(--verdict-mid); }
+  .verdict-weak { color: var(--verdict-neg); border-color: var(--verdict-neg); }
+  .card-source {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--highlight);
+    text-decoration: none;
+  }
+  .card-source:hover { text-decoration: underline; }
+
+  /* ── FILTER DETAIL SUBSECTION ── */
+  .filter-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-bottom: 24px;
+  }
+  .filter-category-block {
+    background: var(--bg);
+    padding: 20px;
+  }
+  .fcb-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-muted);
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .fcb-list {
+    list-style: none;
+  }
+  .fcb-list li {
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    padding: 3px 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .fcb-list li::before {
+    content: '—';
+    color: var(--highlight);
+    flex-shrink: 0;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    margin-top: 3px;
+  }
+
+  /* ── JOURNEY MAP ── */
+  .journey-phases {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-bottom: 24px;
+  }
+  .phase-cell {
+    background: var(--bg);
+    padding: 18px 14px;
+    text-align: center;
+  }
+  .phase-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-muted);
+    margin-bottom: 8px;
+  }
+  .phase-name {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .phase-dots {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .dot-ai { background: var(--highlight); }
+  .dot-gap { background: var(--verdict-neg); }
+  .dot-none { background: var(--border); border: 1px solid var(--ink-muted); }
+  .phase-desc {
+    font-size: 11px;
+    color: var(--ink-muted);
+    line-height: 1.5;
+  }
+
+  .journey-legend {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 24px;
+    padding: 10px 14px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+  }
+  .jleg-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--ink-soft);
+  }
+
+  .touchpoints-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  .touchpoints-table th {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+    background: var(--card-bg);
+    padding: 10px 14px;
+    text-align: left;
+    border: 1px solid var(--border);
+  }
+  .touchpoints-table td {
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    vertical-align: top;
+    background: var(--bg);
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+  .touchpoints-table td:first-child {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .gap-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    background: var(--verdict-neg);
+    color: white;
+    padding: 2px 6px;
+    display: inline-block;
+    margin-left: 4px;
+  }
+  .ai-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    background: var(--highlight);
+    color: white;
+    padding: 2px 6px;
+    display: inline-block;
+    margin-left: 4px;
+  }
+
+  /* ── AUDIT ── */
+  .audit-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+  .audit-col {
+    background: var(--bg);
+    padding: 24px;
+  }
+  .audit-header {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .audit-header-pos { color: var(--verdict-pos); border-color: var(--verdict-pos); }
+  .audit-header-mid { color: var(--verdict-mid); border-color: var(--verdict-mid); }
+  .audit-header-neg { color: var(--verdict-neg); border-color: var(--verdict-neg); }
+  .audit-items { list-style: none; }
+  .audit-items li {
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    padding: 5px 0;
+    padding-left: 14px;
+    position: relative;
+    line-height: 1.5;
+  }
+  .audit-items li::before {
+    position: absolute;
+    left: 0;
+    font-size: 10px;
+    top: 7px;
+  }
+  .audit-col-pos .audit-items li::before { content: '✓'; color: var(--verdict-pos); }
+  .audit-col-mid .audit-items li::before { content: '◌'; color: var(--verdict-mid); }
+  .audit-col-neg .audit-items li::before { content: '✕'; color: var(--verdict-neg); }
+
+  /* ── TENSIONS ── */
+  .tensions-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+  .tension-col {
+    background: var(--bg);
+    padding: 24px;
+  }
+  .tension-header {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .tension-for { color: var(--verdict-pos); border-color: var(--verdict-pos); }
+  .tension-against { color: var(--verdict-neg); border-color: var(--verdict-neg); }
+  .tension-items { list-style: none; }
+  .tension-items li {
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    padding: 5px 0 5px 16px;
+    position: relative;
+    line-height: 1.5;
+  }
+  .tension-col-for .tension-items li::before { content: '+'; position:absolute; left:0; color: var(--verdict-pos); font-weight: 700; }
+  .tension-col-against .tension-items li::before { content: '−'; position:absolute; left:0; color: var(--verdict-neg); font-weight: 700; }
+
+  /* ── OPPORTUNITY GRID ── */
+  .opp-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+  .opp-card {
+    background: var(--bg);
+    padding: 22px;
+  }
+  .opp-timing {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
+  }
+  .opp-now { color: var(--now); }
+  .opp-next { color: var(--next); }
+  .opp-future { color: var(--future); }
+  .opp-title {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+  .opp-desc {
+    font-size: 12px;
+    color: var(--ink-soft);
+    line-height: 1.55;
+  }
+
+  /* ── FOOTER ── */
+  .doc-footer {
+    margin-top: 72px;
+    border-top: 1px solid var(--border);
+    padding-top: 24px;
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .doc-footer p {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--ink-muted);
+    line-height: 1.7;
+  }
+
+  /* ── MISC ── */
+  .note {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    margin-top: 10px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  @media (max-width: 900px) {
+    .page { padding: 40px 24px 60px; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .cards-grid { grid-template-columns: 1fr; }
+    .filter-detail-grid { grid-template-columns: repeat(2, 1fr); }
+    .journey-phases { grid-template-columns: repeat(3, 1fr); }
+    .audit-grid { grid-template-columns: 1fr; }
+    .tensions-grid { grid-template-columns: 1fr; }
+    .opp-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .stats-grid { grid-template-columns: 1fr; }
+    .filter-detail-grid { grid-template-columns: 1fr; }
+    .journey-phases { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ── MASTHEAD ── -->
+  <header class="masthead">
+    <div class="masthead-brand">Media Portal · Discovery Workshop</div>
+    <h1>Search Filters on Digital Asset Platforms</h1>
+    <div class="masthead-sub">
+      <span>Discovery Benchmark</span>
+      <span>6 Platforms Analysed</span>
+      <span>May 2026</span>
+      <span>All sources verified and linked</span>
+    </div>
+  </header>
+
+  <!-- ── 01 THE MARKET ── -->
+  <section class="section">
+    <div class="section-header">
+      <span class="section-num">01</span>
+      <h2 class="section-title">The Market</h2>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-cell">
+        <div class="stat-number">839M+</div>
+        <div class="stat-label">Assets on Adobe Stock alone (late 2025), with ~48% flagged as AI-generated</div>
+        <a class="stat-source" href="https://colinritman.medium.com/adobe-stock-2026-update-new-rules-trends-upload-limits-and-strategy-5bafd7009801" target="_blank">↗ Medium / Colin Ritman 2026</a>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-number">500M+</div>
+        <div class="stat-label">Images on Shutterstock (2025); Getty 428M+; Freepik serves 150M users/month</div>
+        <a class="stat-source" href="https://photutorial.com/shutterstock-review/" target="_blank">↗ Photutorial, 2025</a>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-number">$3.5B</div>
+        <div class="stat-label">Projected value of reverse / visual image search market by 2034 (CAGR 12.5%)</div>
+        <a class="stat-source" href="https://www.jenova.ai/en/resources/ai-image-reverse-search-202605" target="_blank">↗ jenova.ai, May 2026</a>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-number">20B</div>
+        <div class="stat-label">Visual searches/month via Google Lens — searching by image is now as natural as by keyword</div>
+        <a class="stat-source" href="https://www.jenova.ai/en/resources/ai-image-reverse-search-202605" target="_blank">↗ jenova.ai, May 2026</a>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-number">+33%</div>
+        <div class="stat-label">Revenue uplift for brands maintaining consistent visual identity — the governance case for a curated portal</div>
+        <a class="stat-source" href="https://www.ocus.com/resources/image-management" target="_blank">↗ ocus.com, Feb 2025</a>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-number">200K+</div>
+        <div class="stat-label">New files added daily on Shutterstock alone — filter precision is no longer optional</div>
+        <a class="stat-source" href="https://photutorial.com/shutterstock-review/" target="_blank">↗ Photutorial, 2025</a>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-number">$50K</div>
+        <div class="stat-label">Per-image legal indemnity cover on Getty AI-generated assets — a B2B trust signal competitors can't match easily</div>
+        <a class="stat-source" href="https://www.gettyimages.com/ai" target="_blank">↗ Getty Images AI, 2025</a>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-number">65%</div>
+        <div class="stat-label">Of orgs able to make real-time content updates saw significant revenue increases in 2025 — DAM integration is business-critical</div>
+        <a class="stat-source" href="https://www.canto.com/digital-asset-management/" target="_blank">↗ Canto DAM Guide, 2025</a>
+      </div>
+    </div>
+    <div class="pullquote">
+      <p>"A DAM is a smarter way to organize, share, and retrieve assets. Instead of scrolling through folders or guessing filenames, users can filter assets by campaign, file type, product type, region, or any other relevant attribute."</p>
+      <cite>— Frontify, Digital Asset Management Guide 2026 &nbsp;·&nbsp; <a href="https://www.frontify.com/en/guide/digital-asset-management" target="_blank" style="color:var(--highlight);">frontify.com</a></cite>
+    </div>
+  </section>
+
+  <!-- ── 02 ASSET TYPES & FILTER INVENTORY ── -->
+  <section class="section">
+    <div class="section-header">
+      <span class="section-num">02</span>
+      <h2 class="section-title">Asset Types &amp; Filter Inventory by Platform</h2>
+    </div>
+
+    <p style="font-size:13px;color:var(--ink-soft);margin-bottom:20px;">Each platform manages a different mix of asset types, and filter availability varies significantly by type. The table below maps what each platform offers and which filter categories are available — cross-referenced for the Media Portal gap analysis.</p>
+
+    <!-- Asset Types Table -->
+    <h3 style="font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:var(--ink-muted);margin-bottom:12px;">2A — Asset Types Available</h3>
+    <div class="asset-table-wrap" style="margin-bottom:36px;">
+      <table class="asset-table">
+        <thead>
+          <tr>
+            <th>Platform</th>
+            <th>Photo</th>
+            <th>Vector / Illus.</th>
+            <th>Video / Footage</th>
+            <th>Audio / SFX</th>
+            <th>3D / CGI</th>
+            <th>Templates</th>
+            <th>Icons / Fonts</th>
+            <th>Mockups</th>
+            <th>AI-Generated</th>
+            <th>Editorial</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="platform-name">Getty Images</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="dash">—</span></td>
+            <td><span class="partial">~</span></td>
+            <td><span class="dash">—</span></td>
+            <td><span class="dash">—</span></td>
+            <td><span class="dash">—</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+          </tr>
+          <tr>
+            <td><span class="platform-name">Shutterstock</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="partial">~</span></td>
+            <td><span class="dash">—</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+          </tr>
+          <tr>
+            <td><span class="platform-name">Adobe Stock</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="partial">~</span></td>
+            <td><span class="dash">—</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+          </tr>
+          <tr>
+            <td><span class="platform-name">Freepik</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="dash">—</span></td>
+          </tr>
+          <tr>
+            <td><span class="platform-name">Pixabay</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="dash">—</span></td>
+            <td><span class="dash">—</span></td>
+            <td><span class="dash">—</span></td>
+            <td><span class="dash">—</span></td>
+            <td><span class="dash">—</span></td>
+            <td><span class="dash">—</span></td>
+          </tr>
+          <tr>
+            <td><span class="platform-name">Pexels</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="dash">—</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="dash">—</span></td>
+            <td><span class="dash">—</span></td>
+            <td><span class="dash">—</span></td>
+            <td><span class="dash">—</span></td>
+            <td><span class="dash">—</span></td>
+            <td><span class="dash">—</span></td>
+            <td><span class="dash">—</span></td>
+          </tr>
+          <tr>
+            <td><span class="platform-name">Unsplash</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="dash">—</span></td>
+            <td><span class="dash">—</span></td>
+            <td><span class="dash">—</span></td>
+            <td><span class="dash">—</span></td>
+            <td><span class="dash">—</span></td>
+            <td><span class="dash">—</span></td>
+            <td><span class="dash">—</span></td>
+            <td><span class="partial">~</span></td>
+            <td><span class="dash">—</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note" style="margin-bottom:36px;">✓ Available &nbsp;·&nbsp; ~ Partial / limited &nbsp;·&nbsp; — Not available. Sources: <a href="https://photutorial.com/best-stock-photo-sites/" target="_blank" style="color:var(--highlight);">Photutorial 2026</a>, platform documentation, API changelogs.</p>
+
+    <!-- Filter Category Table -->
+    <h3 style="font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:var(--ink-muted);margin-bottom:12px;">2B — Filter Categories by Platform</h3>
+
+    <div class="chip-legend">
+      <div class="chip-legend-item"><div class="legend-dot" style="background:var(--accent)"></div> Core visual</div>
+      <div class="chip-legend-item"><div class="legend-dot" style="background:var(--verdict-mid)"></div> People</div>
+      <div class="chip-legend-item"><div class="legend-dot" style="background:#3A5A7A"></div> Content type</div>
+      <div class="chip-legend-item"><div class="legend-dot" style="background:#6D3A6D"></div> Style / mood</div>
+      <div class="chip-legend-item"><div class="legend-dot" style="background:#7A4530"></div> Editorial / rights</div>
+      <div class="chip-legend-item"><div class="legend-dot" style="background:var(--border)"></div> Absent</div>
+    </div>
+
+    <div class="asset-table-wrap">
+      <table class="asset-table">
+        <thead>
+          <tr>
+            <th>Platform</th>
+            <th>Filters Available</th>
+            <th>Category Filter</th>
+            <th>Verdict</th>
+            <th>Source</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="platform-name">Getty Images</span></td>
+            <td>
+              <div class="filter-chips">
+                <span class="chip chip-core">Orientation</span>
+                <span class="chip chip-core">Color / Mood</span>
+                <span class="chip chip-core">Resolution</span>
+                <span class="chip chip-people">No. of People</span>
+                <span class="chip chip-people">Age</span>
+                <span class="chip chip-people">Ethnicity</span>
+                <span class="chip chip-style">Style</span>
+                <span class="chip chip-style">Composition</span>
+                <span class="chip chip-content">Asset Type</span>
+                <span class="chip chip-content">Aspect Ratio</span>
+                <span class="chip chip-editorial">License Model</span>
+                <span class="chip chip-editorial">Creative vs Editorial</span>
+                <span class="chip chip-editorial">Release Status</span>
+                <span class="chip chip-editorial">Date / Event</span>
+                <span class="chip chip-content">AI-Generated</span>
+              </div>
+            </td>
+            <td>
+              <div class="filter-chips">
+                <span class="chip chip-editorial">Creative</span>
+                <span class="chip chip-editorial">Editorial</span>
+                <span class="chip chip-content">Archive / Custom</span>
+              </div>
+            </td>
+            <td><span class="verdict verdict-strong">Strong</span></td>
+            <td><a class="card-source" href="https://www.gettyimages.com/search-guide/getting-started" target="_blank">↗ Getty</a></td>
+          </tr>
+          <tr>
+            <td><span class="platform-name">Shutterstock</span></td>
+            <td>
+              <div class="filter-chips">
+                <span class="chip chip-core">Orientation</span>
+                <span class="chip chip-core">Color</span>
+                <span class="chip chip-people">No. of People</span>
+                <span class="chip chip-people">Age</span>
+                <span class="chip chip-people">Ethnicity</span>
+                <span class="chip chip-people">Gender</span>
+                <span class="chip chip-content">Asset Type</span>
+                <span class="chip chip-content">Duration (video)</span>
+                <span class="chip chip-content">FPS (video)</span>
+                <span class="chip chip-editorial">License</span>
+                <span class="chip chip-editorial">Safe Search</span>
+                <span class="chip chip-content">AI-Generated</span>
+                <span class="chip chip-style">Composition</span>
+                <span class="chip chip-editorial">Upload Date</span>
+              </div>
+            </td>
+            <td>
+              <div class="filter-chips">
+                <span class="chip chip-editorial">Lifestyle</span>
+                <span class="chip chip-editorial">Business</span>
+                <span class="chip chip-editorial">Nature / Aerial</span>
+                <span class="chip chip-editorial">Cinematic</span>
+                <span class="chip chip-editorial">Editorial</span>
+                <span class="chip chip-editorial">Music: Genre / Mood / Tempo</span>
+              </div>
+            </td>
+            <td><span class="verdict verdict-strong">Strong</span></td>
+            <td><a class="card-source" href="https://www.shutterstock.com/developers/documentation/searching" target="_blank">↗ Shutterstock API</a></td>
+          </tr>
+          <tr>
+            <td><span class="platform-name">Adobe Stock</span></td>
+            <td>
+              <div class="filter-chips">
+                <span class="chip chip-core">Orientation</span>
+                <span class="chip chip-core">Color</span>
+                <span class="chip chip-style">Mood</span>
+                <span class="chip chip-style">Style</span>
+                <span class="chip chip-people">No. of People</span>
+                <span class="chip chip-content">Asset Type</span>
+                <span class="chip chip-editorial">License</span>
+                <span class="chip chip-editorial">Creative vs Editorial</span>
+                <span class="chip chip-content">AI-Generated (incl./excl.)</span>
+                <span class="chip chip-editorial">Safe for Work</span>
+                <span class="chip chip-editorial">Date Added</span>
+                <span class="chip chip-editorial">Release Status</span>
+                <span class="chip chip-content">Audio: Mood / Genre / Tempo</span>
+              </div>
+            </td>
+            <td>
+              <div class="filter-chips">
+                <span class="chip chip-content">Photos</span>
+                <span class="chip chip-content">Illustrations</span>
+                <span class="chip chip-content">Vectors</span>
+                <span class="chip chip-content">3D</span>
+                <span class="chip chip-content">Templates</span>
+                <span class="chip chip-editorial">Premium / Standard</span>
+              </div>
+            </td>
+            <td><span class="verdict verdict-strong">Strong</span></td>
+            <td><a class="card-source" href="https://helpx.adobe.com/stock/help/find-similar-assets.html" target="_blank">↗ Adobe Help</a></td>
+          </tr>
+          <tr>
+            <td><span class="platform-name">Freepik</span></td>
+            <td>
+              <div class="filter-chips">
+                <span class="chip chip-core">Orientation</span>
+                <span class="chip chip-core">Color</span>
+                <span class="chip chip-style">Style (watercolor, flat, cartoon, isometric, 3D, hand-drawn…)</span>
+                <span class="chip chip-people">No. of People</span>
+                <span class="chip chip-people">Age</span>
+                <span class="chip chip-people">Ethnicity</span>
+                <span class="chip chip-content">Asset Type</span>
+                <span class="chip chip-content">File Type</span>
+                <span class="chip chip-editorial">License (free / premium)</span>
+                <span class="chip chip-content">AI-Generated</span>
+                <span class="chip chip-content">AI Model (Midjourney / DALL-E / SD)</span>
+                <span class="chip chip-content">Aspect Ratio (video)</span>
+              </div>
+            </td>
+            <td>
+              <div class="filter-chips">
+                <span class="chip chip-content">Photos</span>
+                <span class="chip chip-content">Vectors</span>
+                <span class="chip chip-content">Illustrations</span>
+                <span class="chip chip-content">Icons</span>
+                <span class="chip chip-content">Mockups</span>
+                <span class="chip chip-content">Templates</span>
+                <span class="chip chip-content">3D Models</span>
+                <span class="chip chip-content">Fonts</span>
+              </div>
+            </td>
+            <td><span class="verdict verdict-mixed">Mixed</span></td>
+            <td><a class="card-source" href="https://www.freepik.com/help/search-guide" target="_blank">↗ Freepik Help</a></td>
+          </tr>
+          <tr>
+            <td><span class="platform-name">Pixabay</span></td>
+            <td>
+              <div class="filter-chips">
+                <span class="chip chip-core">Orientation</span>
+                <span class="chip chip-core">Color</span>
+                <span class="chip chip-core">Pixel Size</span>
+                <span class="chip chip-content">Asset Type (photo / illus. / vector)</span>
+                <span class="chip chip-editorial">Safe Search</span>
+                <span class="chip chip-editorial">Language</span>
+              </div>
+            </td>
+            <td>
+              <div class="filter-chips">
+                <span class="chip chip-content">Backgrounds</span>
+                <span class="chip chip-content">Fashion / Nature / Science</span>
+                <span class="chip chip-content">Education / Feelings / Health</span>
+                <span class="chip chip-content">People / Religion / Places</span>
+                <span class="chip chip-content">Animals / Industry / Computer</span>
+                <span class="chip chip-content">Food / Sports / Transportation</span>
+                <span class="chip chip-content">Travel / Buildings / Business / Music</span>
+              </div>
+            </td>
+            <td><span class="verdict verdict-weak">Weak</span></td>
+            <td><a class="card-source" href="https://pixabay.com/api/docs/" target="_blank">↗ Pixabay API Docs</a></td>
+          </tr>
+          <tr>
+            <td><span class="platform-name">Pexels</span></td>
+            <td>
+              <div class="filter-chips">
+                <span class="chip chip-core">Orientation</span>
+                <span class="chip chip-core">Color (hex + named)</span>
+                <span class="chip chip-core">Size</span>
+                <span class="chip chip-content">Asset Type (photo / video)</span>
+                <span class="chip chip-editorial">Language</span>
+              </div>
+            </td>
+            <td>
+              <div class="filter-chips">
+                <span class="chip chip-none">No subject categories</span>
+              </div>
+            </td>
+            <td><span class="verdict verdict-weak">Weak</span></td>
+            <td><a class="card-source" href="https://help.pexels.com/hc/en-us/articles/900005538786" target="_blank">↗ Pexels Help</a></td>
+          </tr>
+          <tr>
+            <td><span class="platform-name">Unsplash</span></td>
+            <td>
+              <div class="filter-chips">
+                <span class="chip chip-core">Orientation</span>
+                <span class="chip chip-core">Color</span>
+                <span class="chip chip-editorial">License (free / Unsplash+)</span>
+                <span class="chip chip-content">Content Filter (safe)</span>
+                <span class="chip chip-style">Illustration Style (new 2025)</span>
+                <span class="chip chip-content">Sort (Relevance / Newest)</span>
+              </div>
+            </td>
+            <td>
+              <div class="filter-chips">
+                <span class="chip chip-content">Photos</span>
+                <span class="chip chip-content">Illustrations (2024+)</span>
+                <span class="chip chip-none">No subject categories</span>
+              </div>
+            </td>
+            <td><span class="verdict verdict-weak">Weak</span></td>
+            <td><a class="card-source" href="https://unsplash.com/documentation" target="_blank">↗ Unsplash API</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Note: Filter availability varies by asset type within each platform (e.g. video filters differ from photo filters on Getty and Shutterstock).</p>
+  </section>
+
+  <!-- ── 03 COMPETITOR CARDS ── -->
+  <section class="section">
+    <div class="section-header">
+      <span class="section-num">03</span>
+      <h2 class="section-title">Platform Deep-Dives</h2>
+    </div>
+    <div class="cards-grid">
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-name">Getty Images</span>
+          <span class="card-tag">Premium · B2B</span>
+        </div>
+        <p class="card-desc">The most sophisticated filter set in the industry: 15+ parameters including composition (headshot, waist-up, aerial), mood/colour tone, ethnicity, release status, and rights model (royalty-free vs rights-managed). New AI-powered NLP search (2025) allows conversational queries. Generative AI tool covers content with up to $50K legal indemnity per image. iStock sub-brand offers Signature exclusive content with NVIDIA Edify AI generation.</p>
+        <div class="card-footer">
+          <span class="verdict verdict-strong">Strong</span>
+          <a class="card-source" href="https://www.gettyimages.com/search-guide/getting-started" target="_blank">↗ Getty Search Guide</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-name">Shutterstock</span>
+          <span class="card-tag">Premium · Volume</span>
+        </div>
+        <p class="card-desc">Largest royalty-free library (500M+ assets). Broadest asset type coverage: photos, vectors, video, music, 3D models, templates, editorial. Strong people filters (gender, age, ethnicity, number) and video-specific filters (FPS, duration, category). Acquired Envato Elements (July 2024), adding templates, fonts, 3D models, and design assets. AI Image Generator now supports multiple models including Gemini 2.5 Flash, Imagen 4, and DALL-E 3.</p>
+        <div class="card-footer">
+          <span class="verdict verdict-strong">Strong</span>
+          <a class="card-source" href="https://photutorial.com/shutterstock-review/" target="_blank">↗ Photutorial 2025</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-name">Adobe Stock</span>
+          <span class="card-tag">Premium · Creative Suite</span>
+        </div>
+        <p class="card-desc">Deep Creative Cloud integration is the key differentiator — assets flow directly into Photoshop, Premiere, InDesign. AI Studio (2025) enables pre-license editing: background swap, colour/mood change, format resizing. Mood filter is unique in the market. AI filter (include/exclude) is present but inconsistently visible. Growing criticism that nearly 48% of results are AI-generated, even with human-photo filter applied.</p>
+        <div class="card-footer">
+          <span class="verdict verdict-strong">Strong</span>
+          <a class="card-source" href="https://stock.adobe.com/ai-studio" target="_blank">↗ Adobe AI Studio</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-name">Freepik</span>
+          <span class="card-tag">Freemium · Creative</span>
+        </div>
+        <p class="card-desc">The widest asset type range in the free-tier market: photos, vectors, illustrations, icons, mockups, templates, fonts, 3D models, audio. Strong style filter for vectors (watercolor, flat, cartoon, isometric, geometric, gradient, 3D, hand-drawn). Unique AI model filter (Midjourney / DALL-E / Stable Diffusion). Unclear licensing terms between free, premium, and AI tiers remain a friction point for corporate governance.</p>
+        <div class="card-footer">
+          <span class="verdict verdict-mixed">Mixed</span>
+          <a class="card-source" href="https://www.freepik.com/blog/search-filters/" target="_blank">↗ Freepik Blog</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-name">Pexels</span>
+          <span class="card-tag">Free · Photo + Video</span>
+        </div>
+        <p class="card-desc">Clean, fast interface with minimal friction. Filters limited to orientation, size, colour, and asset type (photo / video). No subject categories, no people filters, no style filters. Colour search supports both named colours and hex codes — useful for brand palette matching. Owned by Canva (since 2018), enabling native integration in Canva workflows. Strong for designers on simple visual needs; insufficient for enterprise governance.</p>
+        <div class="card-footer">
+          <span class="verdict verdict-weak">Weak</span>
+          <a class="card-source" href="https://help.pexels.com/hc/en-us/articles/900005538786" target="_blank">↗ Pexels Help</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-name">Pixabay</span>
+          <span class="card-tag">Free · Multi-Media</span>
+        </div>
+        <p class="card-desc">Strongest free-tier category taxonomy: 20+ subject categories (from animals and fashion to transportation and religion), usable as filters. Also covers audio and music alongside photos, vectors, illustrations, and video — broader than Pexels. Filters include colour, orientation, pixel size, and safe search. No people filters, no style filters, no AI-generated flag. Category filters are the notable differentiator vs other free platforms.</p>
+        <div class="card-footer">
+          <span class="verdict verdict-weak">Weak</span>
+          <a class="card-source" href="https://pixabay.com/api/docs/" target="_blank">↗ Pixabay API Docs</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-name">Unsplash</span>
+          <span class="card-tag">Free · Photography</span>
+        </div>
+        <p class="card-desc">Minimal filters: orientation, colour, license (free vs Unsplash+), safe search. Added illustration support (2024) and illustration style filter (December 2025 — flat, hand-drawn, etc.). No video, no audio, no vector, no template. Sorting by relevance or newest only. Highly curated aesthetic makes it popular for editorial and brand work, but filter poverty limits it to quick top-of-funnel use. No subject categories whatsoever.</p>
+        <div class="card-footer">
+          <span class="verdict verdict-weak">Weak</span>
+          <a class="card-source" href="https://unsplash.com/blog/you-can-now-filter-your-illustration-search-by-style/" target="_blank">↗ Unsplash Blog 2025</a>
+        </div>
+      </div>
+
+      <div class="card" style="background:var(--card-bg);">
+        <div class="card-header">
+          <span class="card-name">Depositphotos</span>
+          <span class="card-tag">Premium · Mid-Market</span>
+        </div>
+        <p class="card-desc">Notable for its contextual filters not found on most competitors: location, season, time of day, point of view (camera angle), and contributor. Covers photos, vectors, illustrations, video, music, and sound effects. Filters include orientation, dominant colour, number of people, date added, and keywords. Competitive pricing ($29/mo for 30 images) makes it attractive for mid-market teams, but UI is less polished than top-tier alternatives.</p>
+        <div class="card-footer">
+          <span class="verdict verdict-mixed">Mixed</span>
+          <a class="card-source" href="https://blog.depositphotos.com/guide-to-depositphotos-search.html" target="_blank">↗ Depositphotos Blog 2024</a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── 04 DIGITAL JOURNEY ── -->
+  <section class="section">
+    <div class="section-header">
+      <span class="section-num">04</span>
+      <h2 class="section-title">The Digital Journey &amp; Filter Entry Points</h2>
+    </div>
+
+    <div class="journey-legend">
+      <div class="jleg-item"><div class="dot dot-ai" style="display:inline-block;margin-right:4px;"></div> Filter already deployed</div>
+      <div class="jleg-item"><div class="dot dot-gap" style="display:inline-block;margin-right:4px;"></div> Gap / opportunity for Media Portal</div>
+      <div class="jleg-item"><div class="dot dot-none" style="display:inline-block;margin-right:4px;"></div> Not applicable</div>
+    </div>
+
+    <div class="journey-phases">
+      <div class="phase-cell">
+        <div class="phase-label">Phase 1</div>
+        <div class="phase-name">Need Identification</div>
+        <div class="phase-dots">
+          <div class="dot dot-none"></div>
+          <div class="dot dot-gap"></div>
+        </div>
+        <div class="phase-desc">User identifies visual need (campaign, product launch, press release…). No filter yet — but context (campaign, channel, market) should already inform which assets are eligible.</div>
+      </div>
+      <div class="phase-cell">
+        <div class="phase-label">Phase 2</div>
+        <div class="phase-name">Keyword Search</div>
+        <div class="phase-dots">
+          <div class="dot dot-ai"></div>
+          <div class="dot dot-ai"></div>
+          <div class="dot dot-gap"></div>
+        </div>
+        <div class="phase-desc">All platforms offer text search. AI/NLP search emerging (Getty, Adobe). Gap: semantic / concept search via DAM paths not yet exposed as filter.</div>
+      </div>
+      <div class="phase-cell">
+        <div class="phase-label">Phase 3</div>
+        <div class="phase-name">Filter &amp; Refine</div>
+        <div class="phase-dots">
+          <div class="dot dot-ai"></div>
+          <div class="dot dot-ai"></div>
+          <div class="dot dot-ai"></div>
+          <div class="dot dot-gap"></div>
+          <div class="dot dot-gap"></div>
+        </div>
+        <div class="phase-desc">Core filter moment. Platforms offer visual filters (type, orientation, colour). Gap: no brand-context, campaign, or market filters on any public platform.</div>
+      </div>
+      <div class="phase-cell">
+        <div class="phase-label">Phase 4</div>
+        <div class="phase-name">Preview &amp; Select</div>
+        <div class="phase-dots">
+          <div class="dot dot-ai"></div>
+          <div class="dot dot-gap"></div>
+          <div class="dot dot-gap"></div>
+        </div>
+        <div class="phase-desc">Visual similarity search available on Getty / Shutterstock. Gap: no "approved for this use case" flag, no expiry warning, no version indicator.</div>
+      </div>
+      <div class="phase-cell">
+        <div class="phase-label">Phase 5</div>
+        <div class="phase-name">Download</div>
+        <div class="phase-dots">
+          <div class="dot dot-ai"></div>
+          <div class="dot dot-gap"></div>
+        </div>
+        <div class="phase-desc">License type filter present on paid platforms. Gap: no download-by-user-role, no channel / format pre-set, no rights-expiry enforcement at download.</div>
+      </div>
+      <div class="phase-cell">
+        <div class="phase-label">Phase 6</div>
+        <div class="phase-name">Reuse &amp; Track</div>
+        <div class="phase-dots">
+          <div class="dot dot-gap"></div>
+          <div class="dot dot-gap"></div>
+          <div class="dot dot-gap"></div>
+        </div>
+        <div class="phase-desc">Almost entirely absent on public platforms. Shutterstock Catalog offers basic asset tracking. Gap: usage analytics, campaign tagging, and reuse filter are entirely missing.</div>
+      </div>
+    </div>
+
+    <div style="overflow-x:auto;margin-top:16px;">
+      <table class="touchpoints-table">
+        <thead>
+          <tr>
+            <th>Phase</th>
+            <th>Typical user action</th>
+            <th>Filters currently available (market)</th>
+            <th>Gap for Media Portal</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Need ID</td>
+            <td>Receives brief, opens portal</td>
+            <td>—</td>
+            <td>Filter by campaign / product line / market <span class="gap-tag">GAP</span></td>
+          </tr>
+          <tr>
+            <td>Search</td>
+            <td>Types keyword or concept</td>
+            <td>Keyword, NLP (Getty, Adobe) <span class="ai-tag">AI</span></td>
+            <td>DAM folder / path as filter facet <span class="gap-tag">GAP</span></td>
+          </tr>
+          <tr>
+            <td>Filter</td>
+            <td>Applies visual constraints</td>
+            <td>Orientation, colour, type, people, style, license</td>
+            <td>Brand-approved only, asset status (active / retired) <span class="gap-tag">GAP</span></td>
+          </tr>
+          <tr>
+            <td>Preview</td>
+            <td>Evaluates candidates</td>
+            <td>Visual similarity (Getty, Shutterstock) <span class="ai-tag">AI</span></td>
+            <td>Rights expiry indicator, version flag <span class="gap-tag">GAP</span></td>
+          </tr>
+          <tr>
+            <td>Download</td>
+            <td>Selects format / size</td>
+            <td>License type, resolution, format</td>
+            <td>Role-based access, channel-specific format preset <span class="gap-tag">GAP</span></td>
+          </tr>
+          <tr>
+            <td>Reuse</td>
+            <td>Re-finds previously used assets</td>
+            <td>Download history (Shutterstock Catalog only)</td>
+            <td>Usage analytics, campaign / region tracking, reuse filter <span class="gap-tag">GAP</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ── 05 PERFORMANCE AUDIT ── -->
+  <section class="section">
+    <div class="section-header">
+      <span class="section-num">05</span>
+      <h2 class="section-title">Performance Audit</h2>
+    </div>
+    <div class="audit-grid">
+      <div class="audit-col audit-col-pos">
+        <div class="audit-header audit-header-pos">✓ What Is Working</div>
+        <ul class="audit-items">
+          <li>Orientation, colour, and asset type filters are universal — users expect them as baseline</li>
+          <li>AI-generated content flag now available on all major paid platforms (Getty, Shutterstock, Adobe, Freepik)</li>
+          <li>People filters (no. of people, age, ethnicity) well-deployed on Getty, Shutterstock, Adobe, Freepik</li>
+          <li>License type filter (creative vs editorial, free vs premium) clear on paid platforms</li>
+          <li>Visual / similarity search available on Getty and Shutterstock — reduces keyword dependence</li>
+          <li>Category / subject taxonomies on Pixabay and Shutterstock video enable browse-mode discovery</li>
+          <li>Style filters for vector/illustration content well-advanced on Freepik and Unsplash (2025)</li>
+        </ul>
+      </div>
+      <div class="audit-col audit-col-mid">
+        <div class="audit-header audit-header-mid">◌ Partially Working</div>
+        <ul class="audit-items">
+          <li>Mood filter exists on Adobe Stock and Getty API but is inconsistently visible in UI</li>
+          <li>AI exclude filter on Adobe Stock frequently breaks or is hidden — ongoing user complaints (2024–2025)</li>
+          <li>Composition filters (close-up, aerial, headshot) only on Getty and Shutterstock, not systematically applied</li>
+          <li>Freepik style filter only activates vector category — cross-type style filtering absent</li>
+          <li>Depositphotos unique filters (season, time of day, camera angle) powerful but unknown to most users</li>
+          <li>Audio filters (mood, genre, tempo) available on Shutterstock and Adobe but not cross-linked to visual search</li>
+        </ul>
+      </div>
+      <div class="audit-col audit-col-neg">
+        <div class="audit-header audit-header-neg">✕ Not Yet Working</div>
+        <ul class="audit-items">
+          <li>No public platform offers a "brand-approved" or "brand-consistent" filter — critical gap for corporate portals</li>
+          <li>No rights-expiry or asset-status filter on any platform (active / retired / restricted)</li>
+          <li>No campaign, product line, or market / region filter anywhere</li>
+          <li>No role-based visibility filter (what Marketing sees vs what Sales sees)</li>
+          <li>No reuse tracking or "already used in project X" filter</li>
+          <li>No cross-asset-type style consistency filter (find a photo that matches this illustration style)</li>
+          <li>No AI-generation transparency filter beyond include/exclude (model used, training data provenance)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 06 STRUCTURAL TENSIONS ── -->
+  <section class="section">
+    <div class="section-header">
+      <span class="section-num">06</span>
+      <h2 class="section-title">Structural Tensions</h2>
+    </div>
+    <div class="tensions-grid">
+      <div class="tension-col tension-col-for">
+        <div class="tension-header tension-for">+ Drivers for richer filters</div>
+        <ul class="tension-items">
+          <li>AI content flood (48% of Adobe Stock) makes human vs AI filter a trust-critical feature for brand directors</li>
+          <li>DAM metadata (campaign, market, product, status, rights) already exists — it just needs to be exposed as filter facets on the portal</li>
+          <li>Corporate users (Marketing, Brand, Legal) need governance-grade filtering: rights expiry, brand approval, channel restrictions</li>
+          <li>Visual search growth (20B searches/month on Google Lens) normalises image-based discovery — users expect it</li>
+          <li>Consistent visual identity drives +33% revenue — a strong ROI argument for investing in filter precision</li>
+          <li>External users (media, agencies) need fast self-service — fewer back-and-forth requests to brand teams</li>
+        </ul>
+      </div>
+      <div class="tension-col tension-col-against">
+        <div class="tension-header tension-against">− Friction points &amp; barriers</div>
+        <ul class="tension-items">
+          <li>Rich filters require rich metadata — quality of existing DAM tagging determines what can be exposed as a filter</li>
+          <li>Too many filters create decision paralysis — UI must balance power with clarity (progressive disclosure)</li>
+          <li>Different user types (Marketing vs Designer vs External Agency) need different filter defaults — one-size-fits-all breaks the experience</li>
+          <li>AI filter maintenance is ongoing: as AI content grows, the "exclude AI" filter requires continuous curation rather than a one-time build</li>
+          <li>Style / mood filters require AI-powered auto-tagging at upload — manual tagging at scale is unsustainable</li>
+          <li>Rights / expiry filtering requires legal metadata discipline from the start — governance must be built in, not bolted on</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 07 OPPORTUNITY MAP ── -->
+  <section class="section">
+    <div class="section-header">
+      <span class="section-num">07</span>
+      <h2 class="section-title">Opportunity Map</h2>
+    </div>
+    <div class="opp-grid">
+      <!-- NOW -->
+      <div class="opp-card">
+        <div class="opp-timing opp-now">Now — Proven Ground</div>
+        <div class="opp-title">Core Visual Filters</div>
+        <p class="opp-desc">Orientation, colour, asset type, and license type are the universal baseline. All users expect them. Map directly to DAM file type, colour metadata, and rights fields. Implement first — no filter at all is a higher priority than advanced features.</p>
+      </div>
+      <div class="opp-card">
+        <div class="opp-timing opp-now">Now — Proven Ground</div>
+        <div class="opp-title">AI-Generated Content Flag</div>
+        <p class="opp-desc">All major paid platforms now offer include / exclude AI toggle. Brand directors and Legal are actively asking for this. If internal DAM tags assets by production method, expose it as a filter immediately — it builds trust at zero additional metadata cost.</p>
+      </div>
+      <div class="opp-card">
+        <div class="opp-timing opp-now">Now — Proven Ground</div>
+        <div class="opp-title">People &amp; Subject Category Filters</div>
+        <p class="opp-desc">Number of people, age, ethnicity are mature filter features across Getty, Shutterstock, Adobe, and Freepik. Subject category taxonomy (Pixabay has 20+) enables browse-mode discovery alongside keyword search. Both are implementable with existing metadata or light tagging.</p>
+      </div>
+
+      <!-- NEXT -->
+      <div class="opp-card">
+        <div class="opp-timing opp-next">Next — Emerging</div>
+        <div class="opp-title">Asset Status &amp; Rights Expiry Filter</div>
+        <p class="opp-desc">No public platform offers this — but it is the most-requested enterprise filter. Filter by "active", "expiring soon", or "restricted" using DAM rights metadata. Prevents brand risk and removes the need for manual rights checks. High impact, differentiating for a Media Portal.</p>
+      </div>
+      <div class="opp-card">
+        <div class="opp-timing opp-next">Next — Emerging</div>
+        <div class="opp-title">Campaign / Product / Market Filter</div>
+        <p class="opp-desc">DAM folder paths and custom metadata fields (campaign name, product line, market / region) are prime filter facets. These exist in the backend but are never exposed as user-facing filters on public platforms. For internal users (Sales, Marketing, Communication), this is the single most time-saving filter possible.</p>
+      </div>
+      <div class="opp-card">
+        <div class="opp-timing opp-next">Next — Emerging</div>
+        <div class="opp-title">Style &amp; Mood Filter (AI-powered)</div>
+        <p class="opp-desc">Adobe Stock (mood), Getty (mood via API), Freepik (vector style) and Unsplash (illustration style, Dec 2025) have proven the concept. Auto-tagging at upload enables style filtering without manual effort. Particularly valuable for Designers and Brand Managers maintaining visual consistency across asset types.</p>
+      </div>
+
+      <!-- FUTURE -->
+      <div class="opp-card">
+        <div class="opp-timing opp-future">Future — Horizon</div>
+        <div class="opp-title">Visual Similarity Search</div>
+        <p class="opp-desc">Upload an image to find visually similar assets in the Media Portal library. Getty and Shutterstock already offer this for stock search. For internal portals, it would let users find "assets like the ones we used last quarter" without knowing the exact keywords or file names — transforming reuse and creative continuity.</p>
+      </div>
+      <div class="opp-card">
+        <div class="opp-timing opp-future">Future — Horizon</div>
+        <div class="opp-title">Role-Based Filter Defaults</div>
+        <p class="opp-desc">Marketing needs brand-approved assets; Sales needs localised materials; External agencies need embargoed content filtered out automatically. No platform today personalises filters by user type. A Media Portal with DAM-backed user roles could serve each audience a pre-configured filter state — reducing cognitive load and governance risk.</p>
+      </div>
+      <div class="opp-card">
+        <div class="opp-timing opp-future">Future — Horizon</div>
+        <div class="opp-title">Usage Analytics as Filter</div>
+        <p class="opp-desc">"Most used in Q1", "never downloaded", "used in 3+ campaigns" — usage data from the DAM could feed filters that surface high-performing assets or flag overlooked content. No competitor offers this. It transforms the portal from a download tool into a creative intelligence layer, supporting content strategy decisions.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 08 MP GAP ANALYSIS ── -->
+  <section class="section">
+    <div class="section-header">
+      <span class="section-num">08</span>
+      <h2 class="section-title">Accor Media Portal — Filter Structure &amp; Competitive Gap Analysis</h2>
+    </div>
+
+    <p style="font-size:13px;color:var(--ink-soft);margin-bottom:24px;">
+      Direct inspection of the Media Portal filter panel reveals a design philosophy fundamentally different from any public stock platform. MP already operates at <strong>enterprise governance level</strong> for rights and brand management — but has a significant gap in <strong>visual discovery</strong> filters that every public competitor has solved. The priorities below are derived from market benchmarking only; <strong>final prioritisation must be validated against quantitative usage data (search behaviour, filter usage rates, drop-off points) and qualitative user research (interviews, usability sessions) across internal and external user segments.</strong>
+    </p>
+
+    <!-- 8A Filter Map -->
+    <h3 style="font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:var(--ink-muted);margin-bottom:14px;">8A — MP Filter Map (direct screenshot audit)</h3>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border);margin-bottom:36px;">
+
+      <!-- Brand axis -->
+      <div style="background:var(--bg);padding:20px;">
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent);border-bottom:1px solid var(--accent);padding-bottom:8px;margin-bottom:12px;">Brand Axis</div>
+
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-muted);margin-bottom:6px;">Economy</div>
+        <div class="filter-chips" style="margin-bottom:10px;">
+          <span class="chip chip-editorial">Adagio Access</span><span class="chip chip-editorial">All Seasons</span><span class="chip chip-editorial">BreakFree</span><span class="chip chip-editorial">Greet</span><span class="chip chip-editorial">Hotel F1</span><span class="chip chip-editorial">ibis Budget</span><span class="chip chip-editorial">ibis Hotels</span><span class="chip chip-editorial">ibis Styles</span>
+        </div>
+
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-muted);margin-bottom:6px;">Midscale</div>
+        <div class="filter-chips" style="margin-bottom:10px;">
+          <span class="chip chip-editorial">Adagio Original</span><span class="chip chip-editorial">By Mercure</span><span class="chip chip-editorial">Cassia</span><span class="chip chip-editorial">Ekara</span><span class="chip chip-editorial">Folio</span><span class="chip chip-editorial">Handwritten Collection</span><span class="chip chip-editorial">Hommiz</span><span class="chip chip-editorial">Mamba</span><span class="chip chip-editorial">Mercure</span><span class="chip chip-editorial">Nesyta</span><span class="chip chip-editorial">Novotel</span><span class="chip chip-editorial">Thalassa</span><span class="chip chip-editorial">Tribe</span>
+        </div>
+
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-muted);margin-bottom:6px;">Premium</div>
+        <div class="filter-chips" style="margin-bottom:10px;">
+          <span class="chip chip-editorial">Adagio Premium</span><span class="chip chip-editorial">Angsana</span><span class="chip chip-editorial">Art Series</span><span class="chip chip-editorial">Grand Mercure</span><span class="chip chip-editorial">Mantis</span><span class="chip chip-editorial">Mercure Living</span><span class="chip chip-editorial">Mövenpick</span><span class="chip chip-editorial">Mövenpick Living</span><span class="chip chip-editorial">Novotel Living</span><span class="chip chip-editorial">Peppers</span><span class="chip chip-editorial">Pullman</span><span class="chip chip-editorial">Swissôtel</span><span class="chip chip-editorial">Swissôtel Living</span><span class="chip chip-editorial">The Sebel</span>
+        </div>
+
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-muted);margin-bottom:6px;">Luxury</div>
+        <div class="filter-chips" style="margin-bottom:10px;">
+          <span class="chip chip-editorial">Banyan Tree</span><span class="chip chip-editorial">Emblems Collection</span><span class="chip chip-editorial">Fairmont</span><span class="chip chip-editorial">Mÿstery</span><span class="chip chip-editorial">Mÿstery by Sofitel</span><span class="chip chip-editorial">Ôme by Frasway</span><span class="chip chip-editorial">Orient Express</span><span class="chip chip-editorial">Raffles</span><span class="chip chip-editorial">Rixos</span><span class="chip chip-editorial">Sofitel</span><span class="chip chip-editorial">Sofitel Legend</span><span class="chip chip-editorial">The Purist</span>
+        </div>
+
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-muted);margin-bottom:6px;">Lifestyle by Ennismore</div>
+        <div class="filter-chips">
+          <span class="chip chip-editorial">21C</span><span class="chip chip-editorial">25 Hours</span><span class="chip chip-editorial">Delano</span><span class="chip chip-editorial">Hyde</span><span class="chip chip-editorial">Jo &amp; Joe</span><span class="chip chip-editorial">Mama Shelter</span><span class="chip chip-editorial">Mondrian</span><span class="chip chip-editorial">Redbury Hotels</span><span class="chip chip-editorial">SLS</span><span class="chip chip-editorial">SO/</span><span class="chip chip-editorial">The Hoxton</span>
+        </div>
+      </div>
+
+      <!-- Rights axis -->
+      <div style="background:var(--bg);padding:20px;">
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:#7A4530;border-bottom:1px solid #7A4530;padding-bottom:8px;margin-bottom:12px;">Rights &amp; Governance Axis</div>
+
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-muted);margin-bottom:6px;">Type of IP Rights</div>
+        <div class="filter-chips" style="margin-bottom:12px;">
+          <span class="chip chip-editorial">Assignment</span><span class="chip chip-editorial">License</span>
+        </div>
+
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-muted);margin-bottom:6px;">Warranty</div>
+        <div class="filter-chips" style="margin-bottom:12px;">
+          <span class="chip chip-editorial">IP Warranty granted</span><span class="chip chip-editorial">IP Warranty not granted</span>
+        </div>
+
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-muted);margin-bottom:6px;">Transferability</div>
+        <div class="filter-chips" style="margin-bottom:12px;">
+          <span class="chip chip-editorial">Sub-licensable</span><span class="chip chip-editorial">Only for (select a brand)</span><span class="chip chip-editorial">Transferable</span>
+        </div>
+
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-muted);margin-bottom:6px;">Geographical Scope</div>
+        <div class="filter-chips" style="margin-bottom:12px;">
+          <span class="chip chip-editorial">Worldwide</span><span class="chip chip-editorial">Restricted</span>
+        </div>
+
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-muted);margin-bottom:6px;">Geographical Limitation</div>
+        <div class="filter-chips" style="margin-bottom:12px;">
+          <span class="chip chip-editorial">Africa</span><span class="chip chip-editorial">Asia &amp; Middle East</span><span class="chip chip-editorial">America</span><span class="chip chip-editorial">Europe</span>
+        </div>
+
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-muted);margin-bottom:6px;">Date filters</div>
+        <div class="filter-chips" style="margin-bottom:12px;">
+          <span class="chip chip-editorial">Shooting date — From / To</span><span class="chip chip-editorial">Expiration date</span>
+        </div>
+
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-muted);margin-bottom:6px;">Other</div>
+        <div class="filter-chips">
+          <span class="chip chip-editorial">Image width (px)</span><span class="chip chip-editorial">Recognizable Talent</span>
+        </div>
+      </div>
+
+      <!-- Content axis -->
+      <div style="background:var(--bg);padding:20px;">
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:#3A5A7A;border-bottom:1px solid #3A5A7A;padding-bottom:8px;margin-bottom:12px;">Content &amp; Asset Axis</div>
+
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-muted);margin-bottom:6px;">Asset Format</div>
+        <div class="filter-chips" style="margin-bottom:12px;">
+          <span class="chip chip-content">Image</span><span class="chip chip-content">Logo</span><span class="chip chip-content">Document</span><span class="chip chip-content">Video</span><span class="chip chip-content">Presentation</span>
+        </div>
+
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-muted);margin-bottom:6px;">Asset Type (business purpose)</div>
+        <div class="filter-chips" style="margin-bottom:12px;">
+          <span class="chip chip-content">Business Logic</span><span class="chip chip-content">Corporate</span><span class="chip chip-content">Destination</span><span class="chip chip-content">Development</span><span class="chip chip-content">Digital</span><span class="chip chip-content">Distribution</span><span class="chip chip-content">Event</span><span class="chip chip-content">Finance</span><span class="chip chip-content">Hotel</span><span class="chip chip-content">Loyalty</span><span class="chip chip-content">Marketing</span><span class="chip chip-content">Sales</span><span class="chip chip-content">Sustainability</span><span class="chip chip-content">Talent &amp; Culture</span><span class="chip chip-content">Training</span>
+        </div>
+
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-muted);margin-bottom:6px;">Location (shooting location)</div>
+        <div class="filter-chips">
+          <span class="chip chip-content">Free text (country, region, city)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8B Comparison matrix -->
+    <h3 style="font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:var(--ink-muted);margin-bottom:14px;">8B — MP vs Competitors: Filter Dimension Comparison</h3>
+
+    <div class="asset-table-wrap" style="margin-bottom:36px;">
+      <table class="asset-table">
+        <thead>
+          <tr>
+            <th>Filter Dimension</th>
+            <th>Accor MP</th>
+            <th>Getty Images</th>
+            <th>Shutterstock</th>
+            <th>Adobe Stock</th>
+            <th>Freepik</th>
+            <th>Assessment</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="platform-name">Brand Hierarchy<br><span style="font-size:10px;color:var(--ink-muted);">Economy / Midscale / Premium / Luxury…</span></span></td>
+            <td><span class="check">✓</span> <span style="font-size:11px;color:var(--verdict-pos);">50+ brands selectable</span></td>
+            <td><span class="dash">—</span></td><td><span class="dash">—</span></td><td><span class="dash">—</span></td><td><span class="dash">—</span></td>
+            <td style="font-size:12px;color:var(--ink-soft);">MP's greatest differentiator. No public platform has anything close. The DAM brand hierarchy maps directly to a filter no competitor can replicate.</td>
+          </tr>
+          <tr>
+            <td><span class="platform-name">IP Rights / Warranty<br><span style="font-size:10px;color:var(--ink-muted);">Assignment / License / Warranty granted</span></span></td>
+            <td><span class="check">✓</span> <span style="font-size:11px;color:var(--verdict-pos);">Legal-grade implementation</span></td>
+            <td><span class="partial">~</span> <span style="font-size:11px;color:var(--highlight);">RM/RF distinction only</span></td>
+            <td><span class="partial">~</span> <span style="font-size:11px;color:var(--highlight);">License type only</span></td>
+            <td><span class="partial">~</span> <span style="font-size:11px;color:var(--highlight);">Creative/Editorial only</span></td>
+            <td><span class="dash">—</span></td>
+            <td style="font-size:12px;color:var(--ink-soft);">MP goes far beyond competitors: Assignment vs License, Warranty status, Transferability — a full IP governance layer that is industry-unique.</td>
+          </tr>
+          <tr>
+            <td><span class="platform-name">Geographic Scope / Limitation<br><span style="font-size:10px;color:var(--ink-muted);">Worldwide / Continent / Restricted</span></span></td>
+            <td><span class="check">✓</span> <span style="font-size:11px;color:var(--verdict-pos);">Continent-level control</span></td>
+            <td><span class="dash">—</span></td><td><span class="dash">—</span></td><td><span class="dash">—</span></td><td><span class="dash">—</span></td>
+            <td style="font-size:12px;color:var(--ink-soft);">A global hospitality group's unique requirement. Africa / Asia &amp; Middle East / America / Europe restrictions on usage rights exist nowhere else.</td>
+          </tr>
+          <tr>
+            <td><span class="platform-name">Expiration Date filter<br><span style="font-size:10px;color:var(--ink-muted);">Shooting date + Expiration date</span></span></td>
+            <td><span class="check">✓</span> <span style="font-size:11px;color:var(--verdict-pos);">From/To + expiry detection</span></td>
+            <td><span class="partial">~</span> <span style="font-size:11px;color:var(--highlight);">Upload date only</span></td>
+            <td><span class="partial">~</span> <span style="font-size:11px;color:var(--highlight);">Upload date only</span></td>
+            <td><span class="partial">~</span> <span style="font-size:11px;color:var(--highlight);">Upload date only</span></td>
+            <td><span class="dash">—</span></td>
+            <td style="font-size:12px;color:var(--ink-soft);">MP's Expiration date filter is near-unique in the industry. It prevents accidental use of rights-expired assets — a direct brand risk mitigation.</td>
+          </tr>
+          <tr>
+            <td><span class="platform-name">Recognizable Talent<br><span style="font-size:10px;color:var(--ink-muted);">Identifiable persons flag</span></span></td>
+            <td><span class="check">✓</span> <span style="font-size:11px;color:var(--verdict-pos);">Identifiability flag</span></td>
+            <td><span class="partial">~</span> <span style="font-size:11px;color:var(--highlight);">Model Release status only</span></td>
+            <td><span class="partial">~</span></td><td><span class="partial">~</span></td><td><span class="dash">—</span></td>
+            <td style="font-size:12px;color:var(--ink-soft);">MP goes beyond model release to flag recognisable individuals — relevant for campaign use cases where talent re-approval may be needed.</td>
+          </tr>
+          <tr>
+            <td><span class="platform-name">Business Purpose Type<br><span style="font-size:10px;color:var(--ink-muted);">Marketing / Sales / HR / Finance…</span></span></td>
+            <td><span class="check">✓</span> <span style="font-size:11px;color:var(--verdict-pos);">15 business categories</span></td>
+            <td><span class="dash">—</span></td><td><span class="dash">—</span></td><td><span class="dash">—</span></td><td><span class="dash">—</span></td>
+            <td style="font-size:12px;color:var(--ink-soft);">MP's Asset Type axis (Marketing, Sales, Loyalty, Sustainability…) reflects business logic rather than visual content — a fundamentally different taxonomy from any stock platform.</td>
+          </tr>
+          <tr>
+            <td><span class="platform-name">Shooting Location<br><span style="font-size:10px;color:var(--ink-muted);">Country / region / city free text</span></span></td>
+            <td><span class="check">✓</span> <span style="font-size:11px;color:var(--verdict-pos);">Free text input</span></td>
+            <td><span class="partial">~</span> <span style="font-size:11px;color:var(--highlight);">Via keywords</span></td>
+            <td><span class="dash">—</span></td><td><span class="dash">—</span></td><td><span class="dash">—</span></td>
+            <td style="font-size:12px;color:var(--ink-soft);">Enables property-level search ("photos from our Pullman Paris"). Quality depends entirely on metadata discipline at upload time.</td>
+          </tr>
+
+          <!-- GAP rows -->
+          <tr style="background:rgba(155,35,53,0.04);">
+            <td><span class="platform-name" style="color:var(--verdict-neg);">⚠ Orientation<br><span style="font-size:10px;color:var(--ink-muted);">Landscape / Portrait / Square</span></span></td>
+            <td><span style="color:var(--verdict-neg);">✕ Missing</span></td>
+            <td><span class="check">✓</span></td><td><span class="check">✓</span></td><td><span class="check">✓</span></td><td><span class="check">✓</span></td>
+            <td style="font-size:12px;color:var(--verdict-neg);">The most fundamental visual filter — absent on MP. Social vertical, banner landscape, square thumbnail: all require orientation control. Likely derivable from DAM metadata at low cost.</td>
+          </tr>
+          <tr style="background:rgba(155,35,53,0.04);">
+            <td><span class="platform-name" style="color:var(--verdict-neg);">⚠ Dominant Colour<br><span style="font-size:10px;color:var(--ink-muted);">Colour palette matching</span></span></td>
+            <td><span style="color:var(--verdict-neg);">✕ Missing</span></td>
+            <td><span class="check">✓</span></td><td><span class="check">✓</span></td><td><span class="check">✓</span></td><td><span class="check">✓</span></td>
+            <td style="font-size:12px;color:var(--verdict-neg);">Brand palette matching is one of the highest-frequency use cases for designers and marketers. AI colour extraction at upload would enable this with no manual tagging effort.</td>
+          </tr>
+          <tr style="background:rgba(155,35,53,0.04);">
+            <td><span class="platform-name" style="color:var(--verdict-neg);">⚠ People Filter<br><span style="font-size:10px;color:var(--ink-muted);">Count / presence / diversity</span></span></td>
+            <td><span style="color:var(--verdict-neg);">✕ Missing (Talent flag ≠ this)</span></td>
+            <td><span class="check">✓</span></td><td><span class="check">✓</span></td><td><span class="check">✓</span></td><td><span class="check">✓</span></td>
+            <td style="font-size:12px;color:var(--verdict-neg);">No people / group / no people control. The Talent flag manages rights; it doesn't serve the creative need of "show me lifestyle shots with a couple" or "find hotel lobby shots without people."</td>
+          </tr>
+          <tr style="background:rgba(155,35,53,0.04);">
+            <td><span class="platform-name" style="color:var(--verdict-neg);">⚠ Style / Mood / Scene<br><span style="font-size:10px;color:var(--ink-muted);">Tone, atmosphere, composition</span></span></td>
+            <td><span style="color:var(--verdict-neg);">✕ Missing</span></td>
+            <td><span class="check">✓</span></td><td><span class="partial">~</span></td><td><span class="check">✓</span></td><td><span class="check">✓</span></td>
+            <td style="font-size:12px;color:var(--verdict-neg);">No way to filter by visual tone or scene type. Hotel-specific scene taxonomy (Interior / Exterior / F&amp;B / Pool / Lobby / Spa) would be a high-value addition not available on any public platform.</td>
+          </tr>
+          <tr style="background:rgba(155,35,53,0.04);">
+            <td><span class="platform-name" style="color:var(--verdict-neg);">⚠ AI-Generated Flag<br><span style="font-size:10px;color:var(--ink-muted);">AI / Human-made</span></span></td>
+            <td><span style="color:var(--verdict-neg);">✕ Missing</span></td>
+            <td><span class="check">✓</span></td><td><span class="check">✓</span></td><td><span class="check">✓</span></td><td><span class="check">✓</span></td>
+            <td style="font-size:12px;color:var(--verdict-neg);">Even if MP's current library contains no AI-generated content, users increasingly expect this filter as a trust signal — particularly for editorial and press use cases.</td>
+          </tr>
+          <tr style="background:rgba(155,35,53,0.04);">
+            <td><span class="platform-name" style="color:var(--verdict-neg);">⚠ Visual Similarity Search<br><span style="font-size:10px;color:var(--ink-muted);">Upload image → find similar</span></span></td>
+            <td><span style="color:var(--verdict-neg);">✕ Missing</span></td>
+            <td><span class="check">✓</span></td><td><span class="check">✓</span></td><td><span class="partial">~</span></td><td><span class="dash">—</span></td>
+            <td style="font-size:12px;color:var(--verdict-neg);">"Find more assets with this visual feel" is impossible without it. Particularly valuable for users who have one approved image and want to build a consistent set around it.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 8C Summary -->
+    <h3 style="font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:var(--ink-muted);margin-bottom:14px;">8C — Summary: MP Strengths, Gaps &amp; Suggested Priorities</h3>
+
+    <!-- Research caveat banner -->
+    <div style="background:rgba(201,148,58,0.1);border:1px solid var(--highlight);padding:16px 20px;margin-bottom:20px;display:flex;gap:14px;align-items:flex-start;">
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:18px;color:var(--highlight);flex-shrink:0;line-height:1.2;">⚠</span>
+      <div>
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--highlight);margin-bottom:6px;">Research caveat — priorities are market-derived, not user-validated</div>
+        <p style="font-size:12.5px;color:var(--ink-soft);line-height:1.65;">The priority ranking below (P1→P5) is based solely on benchmarking against competitor platforms and standard UX best practices. <strong>It does not reflect actual MP user behaviour.</strong> Before committing to a roadmap, priorities should be stress-tested against: <strong>(1) Quantitative data</strong> — search query logs, filter usage rates, null-result rates, drop-off points, download conversion by user segment; <strong>(2) Qualitative research</strong> — interviews and usability sessions across internal users (Marketing, Brand, Sales, Designers, Tech) and external users (media, agencies, designers). A filter that ranks P1 by market logic may be irrelevant to Accor's specific user mix — and vice versa.</p>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border);">
+
+      <div style="background:var(--bg);padding:22px;">
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--verdict-pos);border-bottom:1px solid var(--verdict-pos);padding-bottom:10px;margin-bottom:14px;">✓ MP's Unique Strengths</div>
+        <ul class="audit-items">
+          <li>The only platform where 50+ Accor brands can be filtered by tier (Economy → Lifestyle) — impossible to replicate on any public stock platform</li>
+          <li>IP Rights / Warranty / Transferability: a legal-grade IP governance layer that goes far beyond any competitor's "license type" dropdown</li>
+          <li>Geographic scope filter (Worldwide / continent-level / Restricted) enforces regional usage rights automatically — no other platform has this</li>
+          <li>Expiration date filter prevents accidental use of rights-expired assets at the point of discovery, not just at download</li>
+          <li>Business purpose taxonomy (15 categories: Marketing, Sales, Loyalty, Sustainability…) maps directly to how Accor teams think and work</li>
+          <li>Recognizable Talent flag enables pre-filtering of portrait-risk assets before legal review</li>
+          <li>Shooting Location filter enables property-level and destination-level search</li>
+        </ul>
+      </div>
+
+      <div style="background:var(--bg);padding:22px;">
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--verdict-neg);border-bottom:1px solid var(--verdict-neg);padding-bottom:10px;margin-bottom:14px;">✕ Structural Gaps</div>
+        <ul style="list-style:none;">
+          <li style="font-size:12.5px;color:var(--ink-soft);padding:5px 0 5px 16px;position:relative;line-height:1.65;"><span style="position:absolute;left:0;color:var(--verdict-neg);">✕</span>No orientation filter (landscape / portrait / square) — present on every competitor, lowest implementation cost</li>
+          <li style="font-size:12.5px;color:var(--ink-soft);padding:5px 0 5px 16px;position:relative;line-height:1.65;"><span style="position:absolute;left:0;color:var(--verdict-neg);">✕</span>No colour filter — brand palette matching is a core daily use case for designers and marketers</li>
+          <li style="font-size:12.5px;color:var(--ink-soft);padding:5px 0 5px 16px;position:relative;line-height:1.65;"><span style="position:absolute;left:0;color:var(--verdict-neg);">✕</span>No visual people filter (count / presence / diversity) — distinct from the rights-focused Talent flag</li>
+          <li style="font-size:12.5px;color:var(--ink-soft);padding:5px 0 5px 16px;position:relative;line-height:1.65;"><span style="position:absolute;left:0;color:var(--verdict-neg);">✕</span>No style / mood / scene filter — no way to search by visual tone, atmosphere, or hotel scene type</li>
+          <li style="font-size:12.5px;color:var(--ink-soft);padding:5px 0 5px 16px;position:relative;line-height:1.65;"><span style="position:absolute;left:0;color:var(--verdict-neg);">✕</span>No AI-generated content flag</li>
+          <li style="font-size:12.5px;color:var(--ink-soft);padding:5px 0 5px 16px;position:relative;line-height:1.65;"><span style="position:absolute;left:0;color:var(--verdict-neg);">✕</span>No visual similarity / reverse image search</li>
+          <li style="font-size:12.5px;color:var(--ink-soft);padding:5px 0 5px 16px;position:relative;line-height:1.65;"><span style="position:absolute;left:0;color:var(--verdict-neg);">✕</span>Asset Type axis covers business purpose but not visual scene — no Interior / Exterior / F&amp;B / Pool / Lobby / Spa dimension</li>
+        </ul>
+      </div>
+
+      <div style="background:var(--bg);padding:22px;">
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--highlight);border-bottom:1px solid var(--highlight);padding-bottom:10px;margin-bottom:14px;">→ Suggested Priorities (market-derived — validate with user data)</div>
+        <ol style="list-style:none;">
+          <li style="font-size:12.5px;color:var(--ink-soft);padding:5px 0 5px 30px;position:relative;line-height:1.65;">
+            <span style="position:absolute;left:0;font-family:'IBM Plex Mono',monospace;font-size:10px;background:var(--accent);color:var(--bg);padding:2px 5px;">P1</span>
+            <strong>Orientation</strong> — derivable from DAM metadata, lowest effort, highest universal impact. Affects every format-specific use case (social, web, print).
+          </li>
+          <li style="font-size:12.5px;color:var(--ink-soft);padding:5px 0 5px 30px;position:relative;line-height:1.65;">
+            <span style="position:absolute;left:0;font-family:'IBM Plex Mono',monospace;font-size:10px;background:var(--accent);color:var(--bg);padding:2px 5px;">P2</span>
+            <strong>Dominant Colour</strong> — AI colour extraction at upload, no manual tagging. High frequency for designers and brand teams matching brand palettes.
+          </li>
+          <li style="font-size:12.5px;color:var(--ink-soft);padding:5px 0 5px 30px;position:relative;line-height:1.65;">
+            <span style="position:absolute;left:0;font-family:'IBM Plex Mono',monospace;font-size:10px;background:var(--accent);color:var(--bg);padding:2px 5px;">P3</span>
+            <strong>People presence (none / 1 / group)</strong> — Even three values saves significant time in campaign production. Separates rights-based Talent flag from creative composition need.
+          </li>
+          <li style="font-size:12.5px;color:var(--ink-soft);padding:5px 0 5px 30px;position:relative;line-height:1.65;">
+            <span style="position:absolute;left:0;font-family:'IBM Plex Mono',monospace;font-size:10px;background:var(--verdict-mid);color:var(--bg);padding:2px 5px;">P4</span>
+            <strong>Hotel scene taxonomy</strong> — Extend Asset Type with visual scene categories (Interior / Exterior / F&amp;B / Rooms / Pool / Spa / Lobby). Accor-specific; no competitor can offer this.
+          </li>
+          <li style="font-size:12.5px;color:var(--ink-soft);padding:5px 0 5px 30px;position:relative;line-height:1.65;">
+            <span style="position:absolute;left:0;font-family:'IBM Plex Mono',monospace;font-size:10px;background:var(--verdict-mid);color:var(--bg);padding:2px 5px;">P5</span>
+            <strong>AI-generated flag</strong> — A trust signal increasingly expected by editorial and press users, even if current library contains no AI content.
+          </li>
+        </ol>
+        <div style="margin-top:16px;padding:10px 12px;background:rgba(201,148,58,0.08);border-left:2px solid var(--highlight);">
+          <p style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--highlight);line-height:1.6;">These priorities reflect market norms and general UX logic — not MP user behaviour. Quantitative data (filter usage logs, search patterns, null results) and qualitative research (user interviews, usability tests) are required to confirm, reorder, or replace them before roadmap commitment.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="pullquote" style="margin-top:24px;">
+      <p>MP leads the industry on the "governance" axis — controlling what assets users are permitted to use. The gap is on the "discovery" axis — helping users find the visually right asset quickly. Closing this gap is what transforms MP from a compliance tool into a creative platform.</p>
+      <cite>— Accor Media Portal filter panel direct audit · May 2026</cite>
+    </div>
+  </section>
+
+  <!-- ── FOOTER ── -->
+  <footer class="doc-footer">
+    <p>Research methodology: web_search + web_fetch across platform documentation,<br>API changelogs, community forums, and industry analysis. May 2026.<br>All source links verified at time of compilation.</p>
+    <p>Prepared for discovery workshop use.<br>Platforms: Getty Images · Shutterstock · Adobe Stock<br>Freepik · Pexels · Pixabay · Unsplash · Depositphotos</p>
+  </footer>
+
+</div>
+</body>
+</html>
